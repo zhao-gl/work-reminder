@@ -23,10 +23,12 @@ jobs:
           - platform: ubuntu-22.04
             label: linux-x64
             args: ""
-          - platform: macos-14
+          - platform: macos-15
             label: macos-arm64
             args: "--target aarch64-apple-darwin"
-          - platform: macos-13
+          # macos-14 已于 2026-11-02 退役、macos-13 更早已下线；
+          # Intel x64 只能用 macos-15-intel 这个标签
+          - platform: macos-15-intel
             label: macos-x64
             args: "--target x86_64-apple-darwin"
 
