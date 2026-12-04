@@ -4,7 +4,7 @@
 
 > 按下 `Alt + Space` → 随口说一句「明天下午3点 跟产品对齐需求」→ AI 解析成结构化提醒 → 到点弹窗 + 系统通知。
 
-当前版本 **0.3.1**
+当前版本 **0.3.5**
 
 ![解析预览](docs/demo.png)
 
@@ -93,11 +93,10 @@ pnpm app:build    # NSIS 安装包，产物在 src-tauri/target/release/bundle/n
 推一个 `v*` tag 就会在四个 runner 上并行构建（Windows x64、Linux x64、
 macOS arm64、macOS x64），产物自动挂到草稿 Release。
 
+仓库在 [gitee.com/zhaogl17/work-reminder](https://gitee.com/zhaogl17/work-reminder)。
+
 ```bash
-git init && git add -A && git commit -m "init"
-git remote add origin <你的仓库>
-git push -u origin main
-git tag v0.3.0 && git push origin v0.3.0
+git tag v0.3.5 && git push origin v0.3.5
 ```
 
 **签名与公证**（可选，不做的话用户首次打开会被系统拦）：
