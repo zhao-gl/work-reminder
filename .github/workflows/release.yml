@@ -1,0 +1,80 @@
+name: release
+
+# 三平台构建：推 v* tag 或手动触发
+# 产物会挂到草稿 Release 上，签名/公证需要额外 secrets（见 README「跨平台打包」）
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            label: windows-x64
+            args: ""
+          - platform: ubuntu-22.04
+            label: linux-x64
+            args: ""
+          - platform: macos-14
+            label: macos-arm64
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-13
+            label: macos-x64
+            args: "--target x86_64-apple-darwin"
+
+    runs-on: ${{ matrix.platform }}
+    name: ${{ matrix.label }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust 工具链（macOS 双架构）
+        if: startsWith(matrix.platform, 'macos')
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      # Tauri 在 Linux 上依赖 webkit2gtk 与 appindicator（托盘图标需要）
+      - name: 安装 Linux 依赖
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "WorkReminder v__VERSION__"
+          releaseBody: "见 commit 记录。"
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
